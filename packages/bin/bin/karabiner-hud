@@ -2,11 +2,10 @@
 # karabiner-hud — toggle a floating, fuzzy-searchable listing of every Karabiner
 # mapping, so you never have to open the .edn and grep again.
 #
-# Bound to a hotkey (Karabiner: `space` leader + i). The window is a dedicated
-# kitty running `karabiner-cheatsheet --loop`; type to filter, Enter copies the
-# highlighted line to the clipboard, Esc hides it. It lives in OmniWM scratchpad
-# slot $SLOT, so the first summon builds and centres it and every summon after
-# that is an instant show/hide of the same centred window — no reopen, no slide.
+# Bound to a hotkey (Karabiner: `space` leader + i). Each press opens a fresh,
+# centred kitty window running `karabiner-cheatsheet --once`: type to filter,
+# Enter runs the mapping, ctrl-y copies its command, Esc cancels — and the
+# window closes either way. Pressing the hotkey while it's open closes it.
 #
 # kitty runs --single-instance so every kitty window shares ONE process / one
 # Cmd-Tab entry. Karabiner runs this with a bare PATH and maybe bash 3.2 — keep
@@ -19,7 +18,6 @@ set -u
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
 
 TITLE=karabiner-keys
-SLOT=2
 OMNI=/opt/homebrew/bin/omniwmctl
 KITTY=/opt/homebrew/bin/kitty
 PY=/usr/bin/python3
@@ -36,8 +34,8 @@ fi
 mkdir "$LOCK" 2>/dev/null || exit 0
 trap 'rmdir "$LOCK" 2>/dev/null || true' EXIT
 
-# "<opaque-id>\t<scratchpadIndex|->\t<visible 0|1>" for the popup, else empty.
-hud_window() {
+# One "<opaque-id>\t<visible 0|1>" line per popup window.
+hud_windows() {
   "$OMNI" query windows --format json 2>/dev/null | "$PY" -c '
 import json, sys
 try:
@@ -46,11 +44,7 @@ except Exception:
     wins = []
 for w in wins:
     if w.get("title") == "'"$TITLE"'":
-        idx = w.get("scratchpadIndex")
-        print("%s\t%s\t%d" % (w.get("id", ""),
-                              "-" if idx is None else idx,
-                              1 if w.get("isVisible") else 0))
-        break
+        print("%s\t%d" % (w.get("id", ""), 1 if w.get("isVisible") else 0))
 '
 }
 
@@ -110,55 +104,43 @@ OSA
 }
 
 tab="$(printf '\t')"
-row="$(hud_window)"
 
-if [ -z "$row" ]; then
-  # Cold start: build the window at final size, park it in the slot, reveal it.
-  set -- $(geom)
-  X=${1:-0} Y=${2:-0} W=${3:-1200} H=${4:-900}
-  nohup "$KITTY" --single-instance -T "$TITLE" \
-    -o macos_quit_when_last_window_closed=yes \
-    -o remember_window_size=no \
-    -o "initial_window_width=$W" \
-    -o "initial_window_height=$H" \
-    -o confirm_os_window_close=0 \
-    -o font_size=15 \
-    -e "$SHEET" --loop >/dev/null 2>&1 &
-  disown 2>/dev/null || true
-
+# Close every existing popup, including a hidden one left in a scratchpad by
+# the old resident `--loop` version. OmniWM can't close kitty windows
+# (window_action_failed), so end the picker and kitty closes its window. If one
+# was on screen, this press was a "close".
+case "$(hud_windows)" in *"${tab}1"*) was_open=1 ;; *) was_open=0 ;; esac
+if pkill -f 'karabiner-cheatsheet --(once|loop)'; then
   i=0
-  while [ "$i" -lt 60 ]; do
-    row="$(hud_window)"
-    [ -n "$row" ] && break
-    sleep 0.1
+  while [ "$i" -lt 40 ] && [ -n "$(hud_windows)" ]; do
+    sleep 0.05
     i=$((i + 1))
   done
-  [ -n "$row" ] || exit 0
 fi
+[ "$was_open" = 1 ] && exit 0
 
-wid="${row%%${tab}*}"
-rest="${row#*${tab}}"
-idx="${rest%%${tab}*}"
+set -- $(geom)
+X=${1:-0} Y=${2:-0} W=${3:-1200} H=${4:-900}
+nohup "$KITTY" --single-instance -T "$TITLE" \
+  -o macos_quit_when_last_window_closed=yes \
+  -o remember_window_size=no \
+  -o "initial_window_width=$W" \
+  -o "initial_window_height=$H" \
+  -o confirm_os_window_close=0 \
+  -o font_size=15 \
+  -e "$SHEET" --once >/dev/null 2>&1 &
+disown 2>/dev/null || true
 
-# Ensure it's parked in slot $SLOT. `scratchpad assign` acts on the focused
-# window, so focus ours first, and only assign when it isn't already in.
-if [ -n "$wid" ] && [ "$idx" != "$SLOT" ]; then
-  j=0
-  while [ "$j" -lt 10 ]; do
-    "$OMNI" window focus "$wid" >/dev/null 2>&1 || true
-    sleep 0.12
-    case "$(hud_window)" in *"${tab}1") break ;; esac
-    j=$((j + 1))
-  done
-  "$OMNI" command scratchpad assign "$SLOT" >/dev/null 2>&1 || true
-  sleep 0.2
-fi
+wid=""
+i=0
+while [ "$i" -lt 60 ]; do
+  wid="$(hud_windows | head -n 1)"
+  wid="${wid%%${tab}*}"
+  [ -n "$wid" ] && break
+  sleep 0.05
+  i=$((i + 1))
+done
+[ -n "$wid" ] || exit 0
 
-# Flip visibility.
-"$OMNI" command scratchpad toggle "$SLOT" >/dev/null 2>&1 || true
-sleep 0.15
-
-# If this press left it on screen, re-centre (self-heals a clobbered frame).
-case "$(hud_window)" in
-  *"${tab}1") center_window ;;
-esac
+"$OMNI" window focus "$wid" >/dev/null 2>&1 || true
+center_window
