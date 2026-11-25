@@ -308,6 +308,9 @@
                   ;; enhancements
                   [:s "~/bin/syswatch"] ;; jump to/from the Syswatch scratch workspace (8) running syswatch
                   [:i "~/bin/karabiner-hud"] ;; pop up a searchable list of these key mappings
+                  [:w [:hs "jumplist.back()"]]    ;; jump list: back to the previous window / Zen tab (Ctrl-O)
+                  [:e [:hs "jumplist.forward()"]] ;; jump list: forward (Ctrl-I)
+                  [:a [:hs "jumplist.pick()"]]    ;; jump list: pick any entry
 
                   ;; columns
                   [:comma  [:omni "cycle-size backward"]]
@@ -355,6 +358,9 @@
                   ;; enhancements
                   [:s "~/bin/syswatch"] ;; jump to/from the Syswatch scratch workspace (8) running syswatch
                   [:i "~/bin/karabiner-hud"] ;; pop up a searchable list of these key mappings
+                  [:w [:hs "jumplist.back()"]]    ;; jump list: back to the previous window / Zen tab (Ctrl-O)
+                  [:e [:hs "jumplist.forward()"]] ;; jump list: forward (Ctrl-I)
+                  [:a [:hs "jumplist.pick()"]]    ;; jump list: pick any entry
 
                   ;; columns
                   [:comma  [:omni "cycle-size backward"]]

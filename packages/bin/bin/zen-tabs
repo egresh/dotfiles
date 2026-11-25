@@ -1,0 +1,95 @@
+#!/usr/bin/python3 -I
+# zen-tabs — print Zen's open tabs as JSON, read from its session store.
+#
+# Zen (like Firefox) rewrites sessionstore-backups/recovery.jsonlz4 every ~15s.
+# It is JSON in Mozilla's "mozLz40" wrapper: an 8-byte magic, a 4-byte size,
+# then one raw LZ4 block, decoded here so no lz4 package is needed.
+#
+# Output: {"saved": <ms>, "tabs": [{"id", "title", "url", "titles",
+#          "lastAccessed", "workspace", "window"}]}
+# where "id" is Zen's stable zenSyncId and "titles" is the tab's back/forward
+# history. Used by Hammerspoon's jumplist.lua; handy on its own with jq.
+#
+# Usage: zen-tabs [path/to/recovery.jsonlz4]   (default: newest Zen profile)
+
+import glob
+import json
+import os
+import sys
+
+
+def unlz4(src):
+    dst = bytearray()
+    i, n = 0, len(src)
+    while i < n:
+        tok = src[i]
+        i += 1
+        ln = tok >> 4
+        if ln == 15:
+            while True:
+                b = src[i]
+                i += 1
+                ln += b
+                if b != 255:
+                    break
+        dst += src[i:i + ln]
+        i += ln
+        if i >= n:
+            break
+        off = src[i] | (src[i + 1] << 8)
+        i += 2
+        ml = tok & 15
+        if ml == 15:
+            while True:
+                b = src[i]
+                i += 1
+                ml += b
+                if b != 255:
+                    break
+        ml += 4
+        start = len(dst) - off
+        if off >= ml:
+            dst += dst[start:start + ml]
+        else:  # overlapping copy
+            for k in range(ml):
+                dst.append(dst[start + k])
+    return bytes(dst)
+
+
+def default_path():
+    pattern = os.path.expanduser(
+        "~/Library/Application Support/zen/Profiles/*/sessionstore-backups/recovery.jsonlz4")
+    paths = glob.glob(pattern)
+    if not paths:
+        sys.exit("zen-tabs: no Zen session store found")
+    return max(paths, key=os.path.getmtime)
+
+
+def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else default_path()
+    raw = open(path, "rb").read()
+    if raw[:8] != b"mozLz40\0":
+        sys.exit("zen-tabs: not a mozLz4 file: " + path)
+    data = json.loads(unlz4(raw[12:]))
+
+    tabs = []
+    for wi, win in enumerate(data.get("windows", []), 1):
+        for tab in win.get("tabs", []):
+            hist = tab.get("entries") or []
+            cur = hist[tab["index"] - 1] if hist and tab.get("index") else {}
+            tabs.append({
+                "id": tab.get("zenSyncId"),
+                "title": cur.get("title") or cur.get("url") or "",
+                "url": cur.get("url", ""),
+                "titles": [e.get("title", "") for e in hist],
+                "lastAccessed": tab.get("lastAccessed", 0),
+                "workspace": tab.get("zenWorkspace"),
+                "window": wi,
+            })
+    json.dump({"saved": data.get("session", {}).get("lastUpdate", 0), "tabs": tabs},
+              sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

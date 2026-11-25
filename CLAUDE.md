@@ -57,7 +57,7 @@ Only the LazyVim config is tracked: `packages/lazyvim/dot-config/lazyvim/` (plug
 - **Karabiner**: `dirlinks/karabiner/karabiner.edn` (Goku) generates `karabiner.json`.
 - **Terminals**: `packages/kitty/`, `packages/wezterm/`.
 - **tmux**: `packages/tmux/dot-config/tmux/tmux.conf` — TPM plugins; sessions via `sesh`, worktrees via `workmux`.
-- **Hammerspoon**: `packages/hammerspoon/dot-config/hammerspoon/` (bootstrap points Hammerspoon at it).
+- **Hammerspoon**: `packages/hammerspoon/dot-config/hammerspoon/` (bootstrap points Hammerspoon at it). Modules are globals so Karabiner can call them via `hs -c`. `jumplist.lua` is a Vim-style focus jump list (space+w back, space+e forward, space+a picker) over OmniWM windows, Zen tabs and tmux panes (tmux.conf hooks call `jumplist.poke()`); Zen tabs come from `bin/zen-tabs` (session-store reader) and the Accessibility tree.
 - **Git / SSH**: `packages/git/`, `packages/ssh/` — commit signing and GitHub keys via 1Password SSH agent.
 - **Runtimes**: `packages/mise/`.
 - Others: `inputrc`, `pry`, `psql`, `ripgrep`, `sqlite3`, `starship`.
