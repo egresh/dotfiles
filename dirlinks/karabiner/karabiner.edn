@@ -37,6 +37,9 @@
     ;; toggle-fullscreen, then raise the window and update the OmniShell
     ;; fullscreen widget (see toggle.sh).
     :omnifs           "~/.config/omniwm/shell/widgets/fullscreen/toggle.sh"
+    ;; directional focus that first takes every window in the workspace out of
+    ;; fullscreen (see focus.sh).
+    :omnifocus        "~/.config/omniwm/shell/widgets/fullscreen/focus.sh %s"
     :lua              "/usr/bin/env lua %s"
     :bash             "/usr/bin/env bash %s"
     :tmux             "/opt/homebrew/bin/tmux %s"
@@ -295,10 +298,10 @@
 
                   ; [:q [:omni "toggle-quake-terminal"]]
                   ;; focus commands
-                  [:h [:omni "focus left"]]
-                  [:j [:omni "focus down"]]
-                  [:k [:omni "focus up"]]
-                  [:l [:omni "focus right"]]
+                  [:h [:omnifocus "left"]]
+                  [:j [:omnifocus "down"]]
+                  [:k [:omnifocus "up"]]
+                  [:l [:omnifocus "right"]]
                   [:n   [:omni "focus-monitor next"]]
                   [:p   [:omni "focus-monitor prev"]]
                   [:tab [:omni "focus previous"]]
@@ -345,10 +348,10 @@
 
                   ; [:q [:omni "toggle-quake-terminal"]]
                   ;; focus commands
-                  [:h [:omni "focus left"]]
-                  [:j [:omni "focus down"]]
-                  [:k [:omni "focus up"]]
-                  [:l [:omni "focus right"]]
+                  [:h [:omnifocus "left"]]
+                  [:j [:omnifocus "down"]]
+                  [:k [:omnifocus "up"]]
+                  [:l [:omnifocus "right"]]
                   [:n   [:omni "focus-monitor next"]]
                   [:p   [:omni "focus-monitor prev"]]
                   [:tab [:omni "focus previous"]]

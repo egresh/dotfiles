@@ -3845,7 +3845,7 @@
             "key_code" : "h"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus left"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh left"
           } ],
           "conditions" : [ {
             "name" : "space-mode",
@@ -3864,7 +3864,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus left"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh left"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -3890,7 +3890,7 @@
             "key_code" : "j"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus down"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh down"
           } ],
           "conditions" : [ {
             "name" : "space-mode",
@@ -3909,7 +3909,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus down"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh down"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -3935,7 +3935,7 @@
             "key_code" : "k"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus up"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh up"
           } ],
           "conditions" : [ {
             "name" : "space-mode",
@@ -3954,7 +3954,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus up"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh up"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -3980,7 +3980,7 @@
             "key_code" : "l"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus right"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh right"
           } ],
           "conditions" : [ {
             "name" : "space-mode",
@@ -3999,7 +3999,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus right"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh right"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -5576,7 +5576,7 @@
             "key_code" : "h"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus left"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh left"
           } ],
           "conditions" : [ {
             "name" : "defy-bs-mode",
@@ -5595,7 +5595,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus left"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh left"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -5628,7 +5628,7 @@
             "key_code" : "j"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus down"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh down"
           } ],
           "conditions" : [ {
             "name" : "defy-bs-mode",
@@ -5647,7 +5647,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus down"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh down"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -5680,7 +5680,7 @@
             "key_code" : "k"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus up"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh up"
           } ],
           "conditions" : [ {
             "name" : "defy-bs-mode",
@@ -5699,7 +5699,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus up"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh up"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -5732,7 +5732,7 @@
             "key_code" : "l"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus right"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh right"
           } ],
           "conditions" : [ {
             "name" : "defy-bs-mode",
@@ -5751,7 +5751,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command focus right"
+            "shell_command" : "~/.config/omniwm/shell/widgets/fullscreen/focus.sh right"
           } ],
           "from" : {
             "simultaneous" : [ {
