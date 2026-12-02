@@ -371,6 +371,7 @@
                   [:equal_sign [:omni "set-container-primary-span +10%"]]
                   ; [:f [:omni "expand-container-to-available-primary-span"]]
                   [:b   [:omni "balance-sizes"]]
+                  [:v "~/bin/omni-columns"] ;; toggle 3 <-> 2 visible columns on this workspace
                   [:r   [:omni "reset-window-secondary-span"]]
                   [:t [:omni "toggle-column-tabbed"]]
                   [:c [:omni "center-column"]]
