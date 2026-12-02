@@ -85,7 +85,6 @@
                  :zen      ["^app\\.zen-browser\\.zen$"]
                  :browsers [
                    "^org\\.mozilla\\.firefox$",
-                   "^company\\.thebrowser\\.Browser$",
                    "^com.vivaldi.Vivaldi$",
                    "^app\\.zen-browser\\.zen"]
 
@@ -164,22 +163,72 @@
                   ;; fzf alt-c mapping
                   [:!Tperiod [:!Oc]] ]}
 
-         ; {:des "Double-tap period toggles tmux fullscreen pane (C-a z)"
-         ;  :rules [
-         ;          ;; second tap within the delay window: undo the first period, send C-a z
-         ;          [:period [:delete_or_backspace :tmux_prefix :z ["period-double-tap" 0]]
-         ;           [:terminals ["period-double-tap" 1]]]
-         ;          ;; first tap: type period as normal, arm the window, disarm after :delay ms
-         ;          [:period [:period ["period-double-tap" 1]]
-         ;           [:terminals]
-         ;           {:delayed {:invoked ["period-double-tap" 0] :canceled ["period-double-tap" 0]}}] ]}
+        {:des "Vivaldi: tmux prefix"
+         :rules [;; Ctrl+a Ctrl+a sends a real Ctrl+a to the page
+                  [:!TTa [:!Ta ["viv-prefix" 0]] [:vivaldi ["viv-prefix" 1]]]
+                  ;; Ctrl+a arms the prefix
+                  [:!TTa ["viv-prefix" 1] :vivaldi]
+              
+                  ;; Tabs
+                  [:c             [:!Ct ["viv-prefix" 0]]              [:vivaldi ["viv-prefix" 1]]]
+                  [:n             [:!CSclose_bracket ["viv-prefix" 0]] [:vivaldi ["viv-prefix" 1]]]
+                  [:p             [:!CSopen_bracket ["viv-prefix" 0]]  [:vivaldi ["viv-prefix" 1]]]
+              
+                  ;; Layouts use your Vivaldi shortcuts: Tile Vertically Opt+Cmd+V,
+                  ;; Horizontally Opt+Cmd+O, Grid Opt+Cmd+1, Untile Opt+Cmd+2.
+                  ;; With no selection, Vivaldi tiles the current tab with the last one visited.
+                  ;; \ side by side, - stacked, g grid, u untile
+                  [:backslash     [:!COv ["viv-prefix" 0]]               [:vivaldi ["viv-prefix" 1]]]
+                  [:hyphen        [:!COo ["viv-prefix" 0]]               [:vivaldi ["viv-prefix" 1]]]
+                  [:g             [:!CO1 ["viv-prefix" 0]]               [:vivaldi ["viv-prefix" 1]]]
+                  [:u             [:!CO2 ["viv-prefix" 0]]               [:vivaldi ["viv-prefix" 1]]]
+              
+                  ;; Focus pane: Ctrl+h/j/k/l, no prefix. Esc toggles Vivaldi's tile ordering
+                  ;; mode on a tiled tab (held 100 ms so the mode is on before the arrow
+                  ;; arrives), the arrow focuses the neighbouring tile, Space leaves the mode.
+                  [:!TTh [{:key :escape :hold_down_ms 100} :left_arrow  :spacebar ["viv-prefix" 0]] :vivaldi]
+                  [:!TTj [{:key :escape :hold_down_ms 100} :down_arrow  :spacebar ["viv-prefix" 0]] :vivaldi]
+                  [:!TTk [{:key :escape :hold_down_ms 100} :up_arrow    :spacebar ["viv-prefix" 0]] :vivaldi]
+                  [:!TTl [{:key :escape :hold_down_ms 100} :right_arrow :spacebar ["viv-prefix" 0]] :vivaldi]
+              
+                  ;; Swap pane: Ctrl+a then Shift+h/j/k/l. In ordering mode, Opt+arrow once targets the
+                  ;; near edge of the neighbour, twice targets its centre (swap). Releasing
+                  ;; Option applies it and leaves the mode, so no trailing Space.
+                  [:!SSh [{:key :escape :hold_down_ms 100} :!Oleft_arrow :!Oleft_arrow ["viv-prefix" 0]] [:vivaldi ["viv-prefix" 1]]]
+                  [:!SSj [{:key :escape :hold_down_ms 100} :!Odown_arrow :!Odown_arrow ["viv-prefix" 0]] [:vivaldi ["viv-prefix" 1]]]
+                  [:!SSk [{:key :escape :hold_down_ms 100} :!Oup_arrow :!Oup_arrow ["viv-prefix" 0]] [:vivaldi ["viv-prefix" 1]]]
+                  [:!SSl [{:key :escape :hold_down_ms 100} :!Oright_arrow :!Oright_arrow ["viv-prefix" 0]] [:vivaldi ["viv-prefix" 1]]]
+              
+                  ;; Command prompt (Quick Commands)
+                  [:w             [:!Ce ["viv-prefix" 0]]              [:vivaldi ["viv-prefix" 1]]]
+              
+                  ;; Escape cancels. Modifiers pass through so shifted keys and Ctrl+a Ctrl+a work.
+                  ;; Any other unmodified key cancels and is swallowed, as in tmux.
+                  [:escape        ["viv-prefix" 0]                     [:vivaldi ["viv-prefix" 1]]]
+                  [:##left_shift  :left_shift                          [:vivaldi ["viv-prefix" 1]]]
+                  [:##right_shift :right_shift                         [:vivaldi ["viv-prefix" 1]]]
+                  [:##left_control  :left_control                      [:vivaldi ["viv-prefix" 1]]]
+                  [:##right_control :right_control                     [:vivaldi ["viv-prefix" 1]]]
+                  [:##left_option   :left_option                       [:vivaldi ["viv-prefix" 1]]]
+                  [:##right_option  :right_option                      [:vivaldi ["viv-prefix" 1]]]
+                  [:##left_command  :left_command                      [:vivaldi ["viv-prefix" 1]]]
+                  [:##right_command :right_command                     [:vivaldi ["viv-prefix" 1]]]
+                  [{:any :key_code} ["viv-prefix" 0]                   [:vivaldi ["viv-prefix" 1]]]]}
+
+         {:des "Zen: ctrl+hjkl to previous/next tab"
+         :rules [:zen
+                 [:!TTh :!COup_arrow]
+                 [:!TTk :!COup_arrow]
+                 [:!TTj :!COdown_arrow]
+                 [:!TTl :!COdown_arrow]
+                 [:!Tc :!SC8]          ;; New Empty Split View
+                 [:!Tg :!COg]          ;; Toggle Split View Grid
+                 [:!Thyphen    :!COh]  ;; Toggle Split View Horizontal
+                 [:!Tbackslash :!COv]] ;; Toggle Split View Vertical
+         }
 
          {:des "browsers"
-          :rules [[:!Tj :down_arrow :browsers {:held :down_arrow}]
-                  [:!Tk :up_arrow :browsers {:held :up_arrow}]
-                  [:!Th :!TCSw :browsers]
-                  [:!Tl :!TCSe :browsers]
-                  [:!Ts :!OCc [:browsers]] ]}
+          :rules [[:!TTs :!OCc :browsers] ]}
 
          {:des "Up and Down arrows send Left and Right Brackets on kinesis in Terminals"
           :rules [[:!Tup_arrow :down_arrow [:terminals :all_kinesis]]
@@ -332,78 +381,6 @@
                   [:slash [:omni "open-command-palette"]]
                   [:m     [:omni "open-menu-anywhere"]] ]}
 
-         ; Defy: backspace acts as the space-mode leader (mirror of the block above)
-         {:des "defy backspace-mode: same as space-mode, Defy only"
-          :rules [:defy-bs-mode
-                  ;; workspaces (bare digit = switch)
-                  [:1 [:omni "switch-workspace 1"]]
-                  [:2 [:omni "switch-workspace 2"]]
-                  [:3 [:omni "switch-workspace 3"]]
-                  [:4 [:omni "switch-workspace 4"]]
-                  [:5 [:omni "switch-workspace 5"]]
-                  [:6 [:omni "switch-workspace 6"]]
-                  [:7 [:omni "switch-workspace 7"]]
-                  [:8 [:omni "switch-workspace 8"]]
-                  [:9 [:omni "switch-workspace 9"]]
-
-                  ; [:q [:omni "toggle-quake-terminal"]]
-                  ;; focus commands
-                  [:h [:omnifocus "left"]]
-                  [:j [:omnifocus "down"]]
-                  [:k [:omnifocus "up"]]
-                  [:l [:omnifocus "right"]]
-                  [:n   [:omni "focus-monitor next"]]
-                  [:p   [:omni "focus-monitor prev"]]
-                  [:tab [:omni "focus previous"]]
-                  [:open_bracket  [:omni "focus-column first"]]
-                  [:close_bracket [:omni "focus-column last"]]
-  
-                  ;; enhancements
-                  [:s "~/bin/syswatch"] ;; jump to/from the Syswatch scratch workspace (8) running syswatch
-                  [:i "~/bin/karabiner-hud"] ;; pop up a searchable list of these key mappings
-                  [:w [:hs "jumplist.back()"]]    ;; jump list: back to the previous window / Zen tab (Ctrl-O)
-                  [:e [:hs "jumplist.forward()"]] ;; jump list: forward (Ctrl-I)
-                  [:a [:hs "jumplist.pick()"]]    ;; jump list: pick any entry
-
-                  ;; columns
-                  [:comma  [:omni "cycle-size backward"]]
-                  [:period [:omni "cycle-size forward"]]
-                  [:hyphen     [:omni "set-container-primary-span -10%"]]
-                  [:equal_sign [:omni "set-container-primary-span +10%"]]
-                  ; [:f [:omni "expand-container-to-available-primary-span"]]
-                  [:b   [:omni "balance-sizes"]]
-                  [:r   [:omni "reset-window-secondary-span"]]
-                  [:t [:omni "toggle-column-tabbed"]]
-                  [:c [:omni "center-column"]]
-                  [:f [:omnifs]]
-                  [:o [:omni "toggle-overview"]]
-                  [:semicolon [:omni "toggle-workspace-layout"]]
-                  [:grave_accent_and_tilde [:omni "toggle-quake-terminal"]]
-                  [:slash [:omni "open-command-palette"]]
-                  [:m     [:omni "open-menu-anywhere"]] ]}
-                  ; [:!Sn [:omni "focus-monitor last"]]
-                  ; [:!Shyphen     [:omni "set-window-secondary-span -10%"]]
-                  ; [:!Sequal_sign [:omni "set-window-secondary-span +10%"]]
-                  ; [:!Scomma  [:omni "move-column left"]]
-                  ; [:!Speriod [:omni "move-column right"]]
-                  ; [:!Sopen_bracket  [:omni "move-column-to-first"]]
-                  ; [:!Sclose_bracket [:omni "move-column-to-last"]]
-                  ; [:!T1 [:omni "focus-column 1"]]
-                  ; [:!T2 [:omni "focus-column 2"]]
-                  ; [:!T3 [:omni "focus-column 3"]]
-                  ; [:!T4 [:omni "focus-column 4"]]
-                  ; [:!T5 [:omni "focus-column 5"]]
-                  ; [:!T6 [:omni "focus-column 6"]]
-                  ; [:!T7 [:omni "focus-column 7"]]
-                  ; [:!T8 [:omni "focus-column 8"]]
-                  ; [:!T9 [:omni "focus-column 9"]]
-
-         ; {:des "Defy: space tap = space, hold = control"
-         ;  :rules [
-         ;  [:##spacebar :left_control [:defy]
-         ;   {:alone :spacebar :held :left_control :params { :alone 120 :held 150 } }] ]}
-         ;
-
          {:des "Ctrl-J/K produce Down/Up outside terminals"
           :rules [[:!Tj :down_arrow  [:!terminals :!ghostty :!omniwm]]
                   [:!Tk :up_arrow    [:!terminals :!ghostty :!omniwm]]
@@ -460,20 +437,3 @@
 
 ;; (custom variables) & modifiers -> Advanced
 ;; https://github.com/yqrashawn/GokuRakuJoudo/blob/master/examples.org#custom-variable
-;;
-;;a
-;; {:des "testing"
-;;  :rules [[:##d [{:key :vk_none}] nil {:held {:key :left_shift} :alone :d :params {:held 500 :alone 200}}
-;; ]]}
-; {:des "Farting Rround"
-;  :rules [[:a [:!Sc :o :n :s :o :l :!Se]]]}
-;; {:des "A sends ALT when held, a when tapped"
-;;           {:held :left_shift
-;;            :alone [{:key :f :halt true}]
-;;            :delay [{:calceled :f }]
-;;            :params {:delay 200 :held 200}}]]}
-;; {:des "Disable Left/Right Shift"
-;;  :rules [[:left_shift :vk_none] [:right_shift :vk_none]]}
-
-;; {:des "Swap up/down arrows"
-;;  :rules [[:up_arrow :down_arrow] [:down_arrow :up_arrow]]}
