@@ -33,7 +33,7 @@ set -euo pipefail
 shopt -u patsub_replacement 2>/dev/null || true  # bash 5.2: no "&" in ${x//p/r}
 
 PREFIX=_omni_
-KITTY=${TMUX_OMNI_KITTY:-/Applications/kitty.app/Contents/MacOS/kitty}
+KITTY=${TMUX_OMNI_KITTY:-$HOME/Applications/kitty.app/Contents/MacOS/kitty}
 [[ -x $KITTY ]] || KITTY=$(command -v kitty)
 
 log() { tmux display-message "tmux-omni: $*" 2>/dev/null || echo "tmux-omni: $*" >&2; }

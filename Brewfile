@@ -169,71 +169,71 @@ cask "1password", args: { appdir: "/Applications" }
 # Command-line interface for 1Password
 cask "1password-cli"
 # Application launcher and productivity software
-cask "alfred"
+cask "alfred", args: { appdir: "~/Applications" }
 # Application uninstaller
-cask "appcleaner"
+cask "appcleaner", args: { appdir: "~/Applications" }
 # Graphical configurator for Dygma Raise keyboards
-cask "bazecor"
+cask "bazecor", args: { appdir: "~/Applications" }
 # Display management tool
-cask "betterdisplay"
+cask "betterdisplay", args: { appdir: "/Applications" }
 # Hard disk backup and cloning utility
-cask "carbon-copy-cloner"
+cask "carbon-copy-cloner", args: { appdir: "/Applications" }
 # Terminal-based AI coding assistant
 cask "claude-code@latest"
 # API documentation browser and code snippet manager
-cask "dash"
+cask "dash", args: { appdir: "~/Applications" }
 # Browser for SQLite databases
-cask "db-browser-for-sqlite"
+cask "db-browser-for-sqlite", args: { appdir: "~/Applications" }
 # Voice and text chat software
-cask "discord"
+cask "discord", args: { appdir: "~/Applications" }
 cask "font-hack-nerd-font"
 cask "font-shure-tech-mono-nerd-font"
 cask "font-sketchybar-app-font"
 cask "font-space-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
+cask "ghostty", args: { appdir: "~/Applications" }
 # Git client for simultaneous branches on top of your existing workflow
-cask "gitbutler"
+cask "gitbutler", args: { appdir: "~/Applications" }
 # Client for the Google Drive storage service
 cask "google-drive"
 # Desktop automation application
-cask "hammerspoon"
+cask "hammerspoon", args: { appdir: "~/Applications" }
 # System monitoring app
-cask "istat-menus"
+cask "istat-menus", args: { appdir: "/Applications" }
 # Keyboard customiser
 cask "karabiner-elements"
 # Find shortcuts for any installed application
-cask "keyclu"
+cask "keyclu", args: { appdir: "~/Applications" }
 # GPU-based terminal emulator
-cask "kitty"
+cask "kitty", args: { appdir: "~/Applications" }
 # Discover, download, and run local LLMs
-cask "lm-studio"
+cask "lm-studio", args: { appdir: "~/Applications" }
 # Software for Logitech devices
 cask "logi-options+"
 # Tiling window manager
 cask "omniwm", args: { appdir: "~/Applications" }
 # System-wide Vim mode
-cask "tonisives/tap/ovim", trusted: true
+cask "tonisives/tap/ovim", trusted: true, args: { appdir: "~/Applications" }
 # Create, edit, convert and sign PDF documents
-cask "pdfelement"
+cask "pdfelement", args: { appdir: "~/Applications" }
 # Utility to uninstall apps and remove leftover files from old/uninstalled apps
-cask "pearcleaner"
+cask "pearcleaner", args: { appdir: "~/Applications" }
 # Tool that provides consistent, highly configurable symbols for apps
 cask "sf-symbols"
 # App that enables mouse-free UI interaction
-cask "shortcat"
+cask "shortcat", args: { appdir: "~/Applications" }
 # Menu bar manager
 cask "thaw", args: { appdir: "~/Applications" }
 # Tiny, fully native launcher, hotkeys, and clipboard history
 cask "abue-ammar/tinycast/tinycast", args: { appdir: "~/Applications" }
 # Web browser with built-in email client focusing on customization and control
-cask "vivaldi"
+cask "vivaldi", args: { appdir: "~/Applications" }
 # GPU-accelerated cross-platform terminal emulator and multiplexer
-cask "wezterm"
+cask "wezterm", args: { appdir: "~/Applications" }
 # Menu bar app for USB-C cable diagnostics
-cask "whatcable"
+cask "whatcable", args: { appdir: "~/Applications" }
 # Gecko based web browser
-cask "zen"
+cask "zen", args: { appdir: "~/Applications" }
 # Video communication and virtual meeting platform
 cask "zoom"
 cargo "paneru"
