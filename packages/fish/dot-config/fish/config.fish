@@ -40,6 +40,7 @@ set -x PSQLRC $XDG_CONFIG_HOME/psql/psqlrc
 set -x INPUTRC $XDG_CONFIG_HOME/readline/inputrc
 set -x SSLKEYLOGFILE "$HOME/tmp/ssl_key_logfile"
 set -x KITTY_CONFIG_DIRECTORY "$XDG_CONFIG_HOME/kitty"
+set -x PI_CODING_AGENT_DIR "$XDG_CONFIG_HOME/pi/agent"
 set -x EZA_ICONS_AUTO TRUE
 set -x RIPGREP_CONFIG_PATH ~/.config/ripgrep/ripgrep.conf
 set -x STARSHIP_CONFIG $HOME/.config/starship/starship-fish.toml
