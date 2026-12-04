@@ -33,7 +33,7 @@ alias = "tm"
 [[session]]
 name = "omniwm config"
 path = "~/.config/omniwm"
-startup_command = "exec ~/bin/sl settings.toml"
+startup_command = "exec ~/bin/sl settings.luau"
 alias = "om"
 
 [[session]]

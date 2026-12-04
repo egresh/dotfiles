@@ -1,5 +1,5 @@
 #!/bin/sh
-# tinted-theming: apply-extras must write through a stowed symlink, not replace it,
+# tinted-theming: apply-extras must write through stowed symlinks, not replace them,
 # and give Claude Code a theme and status line colours that follow the scheme.
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
@@ -7,8 +7,10 @@ schemes=$d/data/tinted-theming/tinty/repos/schemes/base16
 mkdir -p "$d/repo" "$d/config/workmux" "$d/config/omniwm/shell/themes" "$d/claude" "$schemes"
 echo 'theme: default' >"$d/repo/config.yaml"
 ln -s "$d/repo/config.yaml" "$d/config/workmux/config.yaml"
-echo '# placeholder' >"$d/repo/tinty.toml"
-ln -s "$d/repo/tinty.toml" "$d/config/omniwm/shell/themes/tinty.toml"
+echo '-- placeholder' >"$d/repo/tinty.luau"
+ln -s "$d/repo/tinty.luau" "$d/config/omniwm/shell/themes/tinty.luau"
+printf 'local settings = {\n    borders = {\n        color = {\n            alpha = 1,\n            blue = 0.5,\n            green = 0.5,\n            red = 0.5,\n        },\n    },\n}\nreturn settings\n' >"$d/repo/settings.luau"
+ln -s "$d/repo/settings.luau" "$d/config/omniwm/settings.luau"
 palette='palette:
   base00: "#000000"
   base01: "#010101"
@@ -35,9 +37,12 @@ apply() {
 apply "$1" base16-t
 [ -L "$d/config/workmux/config.yaml" ] || { echo "workmux config.yaml symlink was replaced"; exit 1; }
 grep -q 'accent: "#0000ff"' "$d/repo/config.yaml" || { echo "workmux colours not written through"; exit 1; }
-[ -L "$d/config/omniwm/shell/themes/tinty.toml" ] || { echo "OmniShell tinty.toml symlink was replaced"; exit 1; }
-grep -q '^accent = "#0000ff"$' "$d/repo/tinty.toml" || { echo "OmniShell theme not written through"; exit 1; }
-[ "$(grep -c '^background = "#000000"$' "$d/repo/tinty.toml")" -eq 2 ] || { echo "OmniShell theme lacks a [light] or [dark] palette"; exit 1; }
+[ -L "$d/config/omniwm/shell/themes/tinty.luau" ] || { echo "OmniShell tinty.luau symlink was replaced"; exit 1; }
+grep -q '^ *accent = "#0000ff",$' "$d/repo/tinty.luau" || { echo "OmniShell theme not written through"; exit 1; }
+[ "$(grep -c '^ *background = "#000000",$' "$d/repo/tinty.luau")" -eq 2 ] || { echo "OmniShell theme lacks a light or dark palette"; exit 1; }
+[ -L "$d/config/omniwm/settings.luau" ] || { echo "OmniWM settings.luau symlink was replaced"; exit 1; }
+[ "$(grep -cE '^ {12}(blue = 1|green = 0|red = 0),$' "$d/repo/settings.luau")" -eq 3 ] || { echo "OmniWM border colour not written through"; exit 1; }
+grep -q '^ *alpha = 1,$' "$d/repo/settings.luau" || { echo "OmniWM alpha was touched"; exit 1; }
 
 grep -q '"base": "light-ansi"' "$d/claude/themes/tinty.json" || { echo "light scheme did not get light-ansi"; exit 1; }
 # every colour the status line asks for is set, and in the form its pill() expects

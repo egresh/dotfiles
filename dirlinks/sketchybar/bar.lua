@@ -15,16 +15,16 @@ sbar.default({
 local current
 local INTERNAL_ID = [[system_profiler SPDisplaysDataType -json 2>/dev/null | grep -B10 spdisplays_internal | grep displayID | grep -o '[0-9]\+' | tail -1]]
 
--- OmniWM's global top outer gap ([gaps.outer] top) leaves room for the bar. The
--- built-in display has its own [[monitorGapOverrides]] entry (matched by
+-- OmniWM's global top outer gap (gaps.outer.top) leaves room for the bar. The
+-- built-in display has its own monitorGapOverrides entry (matched by
 -- monitorDisplayUUID); keep its outerGapTop at the global value while the bar is
 -- shown there and shrink it when the bar is hidden, so windows take that space.
--- OmniWM live-reloads settings.toml. Write in place (io.open follows the stow
+-- OmniWM live-reloads settings.luau. Write in place (io.open follows the stow
 -- symlink) and only when the value changes.
 local OMNIWM_SETTINGS = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config"))
-	.. "/omniwm/settings.toml"
+	.. "/omniwm/settings.luau"
 local INTERNAL_OVERRIDE_ID = "B1F7A0C2-5D3E-4C8B-9A61-7E2D4F0B3C11"
-local NO_BAR_TOP_GAP = 5.0
+local NO_BAR_TOP_GAP = 5
 
 local function set_internal_top_gap(bar_on_internal)
 	local f = io.open(OMNIWM_SETTINGS, "r")
@@ -34,24 +34,26 @@ local function set_internal_top_gap(bar_on_internal)
 	local text = f:read("a")
 	f:close()
 
-	local global_top = tonumber(text:match("%[gaps%.outer%][^%[]-\ntop = ([%d%.]+)"))
+	-- settings.luau is a table literal, one key per line: gaps = { ... outer = { ... top = N,
+	local outer = text:match("\n%s*gaps = {.-\n%s*outer = {(.-)}")
+	local global_top = outer and tonumber(outer:match("\n%s*top = ([%d%.]+)"))
 	local want = bar_on_internal and global_top or NO_BAR_TOP_GAP
 	if not want then
 		return
 	end
 
-	-- The override block: from its id line up to the next table header.
+	-- The override entry: from its id line up to the entry's closing brace.
 	local s = text:find('id = "' .. INTERNAL_OVERRIDE_ID .. '"', 1, true)
 	if not s then
 		return
 	end
-	local e = (text:find("\n%[", s) or (#text + 1)) - 1
+	local e = (text:find("\n%s*}", s) or (#text + 1)) - 1
 	local block = text:sub(s, e)
-	local current = tonumber(block:match("\nouterGapTop = ([%d%.]+)"))
+	local current = tonumber(block:match("\n%s*outerGapTop = ([%d%.]+)"))
 	if current == want then
 		return
 	end
-	local patched = block:gsub("\nouterGapTop = [%d%.]+", string.format("\nouterGapTop = %.1f", want), 1)
+	local patched = block:gsub("(\n%s*outerGapTop = )[%d%.]+", "%1" .. string.format("%g", want), 1)
 	f = io.open(OMNIWM_SETTINGS, "w")
 	if f then
 		f:write(text:sub(1, s - 1) .. patched .. text:sub(e + 1))

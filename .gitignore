@@ -18,8 +18,9 @@ packages/fish/dot-config/fish/conf.d/*
 # activates in config.fish, after PATH setup, instead of before it
 !packages/fish/dot-config/fish/conf.d/mise-activate.fish
 
-# omniwm: backups it writes next to settings.toml (settings.toml.corrupt, .pre-v1)
+# omniwm: backups it writes next to its settings (settings.toml.corrupt, .pre-v1, settings.luau.*)
 packages/omniwm/dot-config/omniwm/settings.toml.*
+packages/omniwm/dot-config/omniwm/settings.luau.*
 
 # claude: TypeScript types the reprint mod generates
 mods/reprint/.claude-plugin/types/

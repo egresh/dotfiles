@@ -9,8 +9,8 @@
 #     0xAARRGGBB colours) and reloads the bar. settings.lua overlays it onto its
 #     gruvbox/colors tables, falling back to the hardcoded values when absent.
 #   * OmniWM: rewrites the RGB components of a handful of colour tables in
-#     ~/.config/omniwm/settings.toml in place (floats, 0.0-1.0). alpha and every
-#     other key are left byte-for-byte untouched; OmniWM live-reloads the file.
+#     ~/.config/omniwm/settings.luau in place (floats, 0-1). alpha and every
+#     other line are left byte-for-byte untouched; OmniWM live-reloads the file.
 #   * nushell: writes ~/.config/nushell/autoload/tinty_colors.nu (a
 #     $env.config.color_config record). Nushell reads it at startup, so open
 #     shells need a restart (or `source` the file) to pick up a new scheme.
@@ -22,8 +22,8 @@
 #     the scheme's light/dark variant, so the terminal palette shows through) and
 #     ~/.claude/statusline-colors.env (status line pill colours). It reloads the
 #     theme live and reads the colours each time the status line runs.
-#   * OmniShell: writes ~/.config/omniwm/shell/themes/tinty.toml (a palette
-#     of named roles, the same in [light] and [dark]); select it with
+#   * OmniShell: writes ~/.config/omniwm/shell/themes/tinty.luau (a palette
+#     of named roles, the same in light and dark); select it with
 #     `omniwmctl shell theme tinty`. Skipped when the shell folder is missing.
 #   * tmux-omni: runs `~/bin/tmux-omni recolor`, which re-reads its kitty
 #     windows' frame colours from the kitty theme tinty just wrote and applies
@@ -45,17 +45,18 @@ require 'fileutils'
 # 0D blue, 0E magenta, 0F brown. Change this one line to restyle the accent.
 ACCENT = 'base0D'
 
-# OmniWM colour table -> palette slot. Keys are exact settings.toml headers.
+# OmniWM colour table -> palette slot. Keys are dotted paths of nested tables
+# in settings.luau (the outermost `settings` table is the root).
 OMNIWM_MAP = {
-  '[borders.color]'                   => ACCENT,   # focused window border (solid; unused while the gradient is on)
-  '[borders.gradient.start]'          => ACCENT,   # focused border gradient, start
-  '[borders.gradient.end]'            => 'base0C', # focused border gradient, end
-  '[workspaceBar.accentColor]'        => ACCENT,   # workbar focused-workspace border
-  '[workspaceBar.textColor]'          => 'base05', # workbar label text
-  '[overview.backdrop]'               => 'base00', # overview background
-  '[overview.windowBorders.normal]'   => 'base03', # overview: unfocused
-  '[overview.windowBorders.selected]' => ACCENT,   # overview: selected
-  '[overview.windowBorders.hovered]'  => 'base0A'  # overview: hovered
+  'borders.color'                   => ACCENT,   # focused window border (solid; unused while the gradient is on)
+  'borders.gradient.start'          => ACCENT,   # focused border gradient, start
+  'borders.gradient.end'            => 'base0C', # focused border gradient, end
+  'workspaceBar.accentColor'        => ACCENT,   # workbar focused-workspace border
+  'workspaceBar.textColor'          => 'base05', # workbar label text
+  'overview.backdrop'               => 'base00', # overview background
+  'overview.windowBorders.normal'   => 'base03', # overview: unfocused
+  'overview.windowBorders.selected' => ACCENT,   # overview: selected
+  'overview.windowBorders.hovered'  => 'base0A'  # overview: hovered
 }.freeze
 
 # nushell color_config key -> palette slot, or [slot, attr]. Slot roles: 05 fg,
@@ -192,32 +193,46 @@ def write_sketchybar(palette, scheme)
 end
 
 # --- OmniWM ------------------------------------------------------------------
+# settings.luau is the table literal OmniWM writes: one key per line, a nested
+# table opens with `key = {` (or `["key"] = {`, or a bare `{` inside a list) and
+# closes with `}` / `},`. Track the path of open tables and patch red/green/blue
+# lines whose path is in OMNIWM_MAP. Values use OmniWM's own style (1, not 1.0).
 def patch_omniwm_lines(lines, palette)
-  header = nil
+  path = []
   touched = []
   patched = lines.map do |line|
-    stripped = line.strip
-    header = stripped if stripped.start_with?('[') && stripped.end_with?(']')
-    slot = OMNIWM_MAP[header]
-    next line unless slot && line =~ /\A(\s*)(red|green|blue)(\s*=\s*).*?(\r?\n?)\z/
+    if line =~ /\A\s*(?:(\w+)|\["([^"]+)"\])\s*=\s*\{\s*\z/ || line =~ /=\s*\{\s*\z/
+      path.push(Regexp.last_match(1) || Regexp.last_match(2) || '')
+      next line
+    elsif line =~ /\A\s*\{\s*\z/
+      path.push('[]')
+      next line
+    elsif line =~ /\A\s*\},?\s*\z/
+      path.pop
+      next line
+    end
 
-    touched << header
-    eol = Regexp.last_match(4)
-    "#{Regexp.last_match(1)}#{Regexp.last_match(2)}#{Regexp.last_match(3)}" \
-      "#{fmt_float(palette.fetch(slot)[RGB_INDEX[Regexp.last_match(2)]])}#{eol.empty? ? "\n" : eol}"
+    key = path.drop(1).join('.')
+    slot = OMNIWM_MAP[key]
+    next line unless slot && line =~ /\A(\s*)(red|green|blue)(\s*=\s*)[^,]*(,?\s*?)(\r?\n?)\z/
+
+    touched << key
+    m = Regexp.last_match
+    value = fmt_float(palette.fetch(slot)[RGB_INDEX[m[2]]]).delete_suffix('.0')
+    "#{m[1]}#{m[2]}#{m[3]}#{value}#{m[4]}#{m[5].empty? ? "\n" : m[5]}"
   end
   [patched, touched.uniq]
 end
 
 def write_omniwm(palette)
-  path = File.join(config_home, 'omniwm', 'settings.toml')
+  path = File.join(config_home, 'omniwm', 'settings.luau')
   return warn "apply-extras: #{path} not found, skipping OmniWM" unless File.file?(path)
 
   missing = OMNIWM_MAP.values.uniq.reject { |slot| palette.key?(slot) }
   return warn "apply-extras: palette lacks #{missing.join(', ')}, skipping OmniWM" unless missing.empty?
 
   patched, touched = patch_omniwm_lines(File.readlines(path), palette)
-  return warn 'apply-extras: no OmniWM colour tables matched, settings.toml untouched' if touched.empty?
+  return warn 'apply-extras: no OmniWM colour tables matched, settings.luau untouched' if touched.empty?
 
   atomic_write(path, patched.join)
   puts "apply-extras: OmniWM -> #{path} (#{touched.size} tables; accent=#{ACCENT})"
@@ -299,8 +314,8 @@ def write_claude(palette, scheme, variant)
 end
 
 # --- OmniShell -------------------------------------------------------------------
-# OmniWM's Luau bar. A palette is a TOML table of named roles; the same table goes
-# in [light] and [dark] so the bar follows tinty, not the macOS appearance. Roles
+# OmniWM's Luau bar. A theme is a Luau module returning palettes of named roles; the
+# same palette goes in light and dark so the bar follows tinty, not the macOS appearance. Roles
 # listing two slots prefer the first (a base24 bright colour) when the scheme has it.
 OMNISHELL_ROLES = {
   'background' => 'base00', 'surface' => 'base01', 'elevatedSurface' => 'base02',
@@ -322,24 +337,27 @@ def write_omnishell(palette, scheme)
   missing = OMNISHELL_ROLES.values.reject { |spec| slot_for.call(spec) }.map { |spec| Array(spec).last }.uniq
   return warn "apply-extras: palette lacks #{missing.join(', ')}, skipping OmniShell" unless missing.empty?
 
-  rows = OMNISHELL_ROLES.map { |role, spec| %(#{role} = "#{hex_plain(palette, slot_for.call(spec))}") }
-  rows << %(scrim = "#{hex_plain(palette, 'base00')}66")
+  rows = OMNISHELL_ROLES.map { |role, spec| %(        #{role} = "#{hex_plain(palette, slot_for.call(spec))}",) }
+  rows << %(        scrim = "#{hex_plain(palette, 'base00')}66",)
   body = rows.join("\n")
-  path = File.join(dir, 'themes', 'tinty.toml')
+  path = File.join(dir, 'themes', 'tinty.luau')
   FileUtils.mkdir_p(File.dirname(path))
-  atomic_write(path, <<~TOML)
-    # Generated by tinty/hooks/apply-extras.rb - do not edit.
-    # scheme: #{scheme}
+  atomic_write(path, <<~LUAU)
+    -- Generated by tinty/hooks/apply-extras.rb - do not edit.
+    -- scheme: #{scheme}
 
-    [workspaceBar]
-    barFill = "background"
-
-    [light]
+    return {
+        workspaceBar = {
+            barFill = "background",
+        },
+        light = {
     #{body}
-
-    [dark]
+        },
+        dark = {
     #{body}
-  TOML
+        },
+    }
+  LUAU
   puts "apply-extras: OmniShell -> #{path}"
 end
 

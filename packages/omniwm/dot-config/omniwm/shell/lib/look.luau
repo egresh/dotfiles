@@ -1,6 +1,6 @@
 -- User override of default/lib/look.luau: same skin, but icon sizes follow the bar.
 -- Icon sizes come from the bar thickness OmniWM reports (`height` in
--- shell.toml's [workspaceBar]), so that one setting sizes every icon: workspace,
+-- shell.luau's workspaceBar), so that one setting sizes every icon: workspace,
 -- scratchpad and center app icons, the omniwm logo, the fullscreen marker
 -- (widgets/fullscreen), the apple/app-menu buttons (lib/menu-button.luau asks for
 -- the "icon" size), and the status widgets' glyphs: the "symbol" role (ported

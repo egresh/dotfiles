@@ -2,7 +2,7 @@
 """omni-columns — flip the focused OmniWM niri workspace between 3 and 2
 visible columns by resizing every column to 1/3 or 1/2 of the screen.
 
-`visibleContainerCount` in settings.toml only sets the width of new columns,
+`visibleContainerCount` in settings.luau only sets the width of new columns,
 so this resizes the existing ones. Bound to Karabiner `space` leader + v.
 
 Usage:
