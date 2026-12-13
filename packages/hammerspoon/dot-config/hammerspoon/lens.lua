@@ -11,7 +11,7 @@ local M = {}
 local HOME = os.getenv("HOME")
 local SETTLE = 1 -- seconds to wait after a change, so the backup is fully written
 
-M.lensDir = HOME .. "/tmp/lens"
+M.lensDir = HOME .. "/dev/lens"
 M.backupDir = HOME .. "/Dygma/Backups/Defy" -- <neuron id>/<timestamp>-<name>.json
 
 local function mtime(path) return hs.fs.attributes(path, "modification") or 0 end
@@ -33,6 +33,10 @@ local function check()
   if M.task and M.task:isRunning() then return M.timer:start() end -- look again when it is done
   -- mtimes are whole seconds: on a tie refresh again rather than miss a save
   if newestBackup() < mtime(M.lensDir .. "/layers.json") then return end
+  if not hs.fs.attributes(M.lensDir .. "/refresh.sh") then
+    hs.alert.show("Lens keymap not refreshed: no refresh.sh in " .. M.lensDir)
+    return
+  end
   M.task = hs.task.new(M.lensDir .. "/refresh.sh", function(code, out, err)
     if code ~= 0 then
       hs.alert.show("Lens keymap refresh failed (see the Hammerspoon console)")
@@ -43,9 +47,7 @@ local function check()
 end
 
 function M.start()
-  if not (hs.fs.attributes(M.lensDir .. "/refresh.sh") and hs.fs.attributes(M.backupDir)) then
-    return M -- no Lens or no Bazecor backups on this machine
-  end
+  if not hs.fs.attributes(M.backupDir) then return M end -- no Bazecor backups on this machine
   M.timer = hs.timer.delayed.new(SETTLE, check)
   M.watcher = hs.pathwatcher.new(M.backupDir, function() M.timer:start() end):start()
   M.timer:start()
