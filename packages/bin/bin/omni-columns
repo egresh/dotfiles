@@ -10,7 +10,7 @@ monitor, 3 on a 5120px one.
 
 Relies on settings.luau having `defaultContainerPrimarySpan = "auto"`: balancing
 then sizes columns to 1/count instead of a fixed span. Bound to Karabiner
-`space` leader + v.
+`enter` leader + v.
 
 Usage:
   omni-columns       go to the next count, wrapping back to 2

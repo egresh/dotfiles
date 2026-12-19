@@ -320,6 +320,7 @@
                   [:t "~/bin/float-cycle"]   ;; focus next visible floating window
 
                   [:b "~/bin/omni-balance"]  ;; even out columns so they fill the screen
+                  [:v "~/bin/omni-columns"]  ;; cycle 2 -> 3 -> 4 visible columns (all niri workspaces)
 
                   [:1 [:omni "move-to-workspace 1"]]
                   [:2 [:omni "move-to-workspace 2"]]
@@ -371,7 +372,6 @@
                   [:equal_sign [:omni "set-container-primary-span +10%"]]
                   ; [:f [:omni "expand-container-to-available-primary-span"]]
                   [:b   "~/bin/omni-balance"]
-                  [:v "~/bin/omni-columns"] ;; cycle 2 -> 3 -> 4 visible columns (all niri workspaces)
                   [:r   [:omni "reset-window-secondary-span"]]
                   [:t [:omni "toggle-column-tabbed"]]
                   [:c [:omni "center-column"]]
