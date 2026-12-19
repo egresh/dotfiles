@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""omni-center — move the focused OmniWM niri column into the middle of the screen.
+"""omni-center — put the focused OmniWM niri column in the middle of the screen
+at half its width.
 
 The focused column takes the place of the column now in the middle of the
-display, and the columns between them shift over by one. With an even number
-of columns on screen, "middle" is the one just left of centre. If the focused
-column is already there, it is scrolled to the centre (align-column center),
-which matters when the workspace has more columns than fit.
+display (the columns between them shift over by one) and is widened to 50% of
+the screen. The other on-screen columns share what is left, 25% on each side,
+so the centred column really sits in the middle: 25 / 50 / 25 with three
+columns, 25 / 50 / 12.5 / 12.5 with four. With an even number of columns on
+screen, "middle" is the one just left of centre; with only two, the other one
+takes the remaining 50%. enter-b (balance-sizes) evens them out again.
 
 Bound to Karabiner `enter` leader + c.
 """
@@ -14,6 +17,7 @@ import json
 import subprocess
 
 OMNI = "/opt/homebrew/bin/omniwmctl"
+WIDTH = 50.0  # % of the screen for the centred column
 
 
 def query(*args):
@@ -26,36 +30,67 @@ def omni(*args):
     subprocess.run([OMNI, *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def columns(ws):
+    """Tiled windows of the workspace, one per column: {column index: window}."""
+    cols = {}
+    for w in query("windows", "--workspace", ws["rawName"])["windows"]:
+        if w.get("mode") == "tiling" and w.get("columnIndex") is not None:
+            cols.setdefault(w["columnIndex"], w)
+    return cols
+
+
+def on_screen(cols, screen):
+    """Column indexes fully on the display, mapped to their centre x. Off-screen
+    windows are parked at the display's right edge, so they fail the bounds check."""
+    left, right = screen["x"], screen["x"] + screen["width"]
+    out = {}
+    for i, w in cols.items():
+        f = w["frame"]
+        if f["x"] >= left and f["x"] + f["width"] <= right:
+            out[i] = f["x"] + f["width"] / 2
+    return out
+
+
+def span(percent):
+    return "%.4f%%" % percent
+
+
 def main():
     ws = next(iter(query("workspaces", "--focused")["workspaces"]), None)
     if ws is None or ws.get("layout") != "niri":
         return
-    wins = [w for w in query("windows", "--workspace", ws["rawName"])["windows"]
-            if w.get("mode") == "tiling" and w.get("columnIndex") is not None]
-    focused = next((w for w in wins if w.get("isFocused")), None)
+    windows = [w for w in query("windows", "--workspace", ws["rawName"])["windows"]
+               if w.get("mode") == "tiling" and w.get("columnIndex") is not None]
+    focused = next((w for w in windows if w.get("isFocused")), None)
     if focused is None:
         return
-
     screen = query("displays", "--display", focused["display"]["id"])["displays"][0]["frame"]
-    left, right = screen["x"], screen["x"] + screen["width"]
-    middle = left + screen["width"] / 2
+    middle = screen["x"] + screen["width"] / 2
 
-    # Columns fully on screen, as (column index, centre x). Off-screen windows
-    # are parked at the display's right edge, so they fail the bounds check.
-    on_screen = {}
-    for w in wins:
-        f = w["frame"]
-        if f["x"] >= left and f["x"] + f["width"] <= right:
-            on_screen[w["columnIndex"]] = f["x"] + f["width"] / 2
-    if not on_screen:
+    visible = on_screen(columns(ws), screen)
+    if not visible:
         return
-
     # Nearest to the centre; on a tie (even count) the left one wins.
-    target = min(on_screen, key=lambda c: (abs(on_screen[c] - middle), c))
-    if focused["columnIndex"] == target:
-        omni("command", "align-column", "center")
-    else:
+    target = min(visible, key=lambda c: (abs(visible[c] - middle), c))
+    if focused["columnIndex"] != target:
         omni("window", "move-column-to-index", focused["id"], str(target))
+
+    # The move only reorders columns, so the same indexes are on screen.
+    cols = columns(ws)
+    left = [i for i in sorted(visible) if i < target]
+    right = [i for i in sorted(visible) if i > target]
+    # What the centred column leaves is split evenly per side, or all to one
+    # side when the other has no columns.
+    side = 100.0 - WIDTH
+    shares = {}
+    for group in (left, right):
+        for i in group:
+            shares[i] = (side / 2 if left and right else side) / len(group)
+    for i, percent in shares.items():
+        if i in cols:
+            omni("window", "set-container-primary-span", cols[i]["id"], span(percent))
+    omni("window", "set-container-primary-span", focused["id"], span(WIDTH))
+    omni("command", "align-column", "center")
 
 
 if __name__ == "__main__":
