@@ -3326,7 +3326,7 @@
             "key_code" : "c"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command center-column"
+            "shell_command" : "/opt/homebrew/bin/omniwmctl command align-column center"
           } ],
           "conditions" : [ {
             "name" : "enter-mode",
@@ -3345,7 +3345,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command center-column"
+            "shell_command" : "/opt/homebrew/bin/omniwmctl command align-column center"
           } ],
           "from" : {
             "simultaneous" : [ {

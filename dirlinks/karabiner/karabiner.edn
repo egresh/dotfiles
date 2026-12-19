@@ -309,7 +309,7 @@
                   [:s [:omni "move down"]]
                   [:d [:omni "move up"]]
                   [:f [:omni "move right"]] 
-                  [:c [:omni "center-column"]]
+                  [:c [:omni "align-column center"]]
                   [:r [:omni "raise-all-floating-windows"]]
                   [:q [:omni "consume-or-expel-window-left"]]
                   [:w [:omni "consume-or-expel-window-right"]]
