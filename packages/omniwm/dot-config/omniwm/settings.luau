@@ -1345,7 +1345,7 @@ local settings: OmniWMSettings = {
             0.5,
             0.6666666666666666,
         },
-        defaultContainerPrimarySpan = 0.5,
+        defaultContainerPrimarySpan = "auto",
         edgeGaps = true,
         edgePeekPercent = 0,
         fitToVisibleContainerCount = true,
