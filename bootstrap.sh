@@ -41,6 +41,11 @@ defaults write com.tinycast.app hotkey.togglePalette -string '{"combo":{"_0":{"c
 # Hammerspoon only reads ~/.hammerspoon unless told otherwise
 defaults write org.hammerspoon.Hammerspoon MJConfigFile -string '~/.config/hammerspoon/init.lua'
 
+# launchd jobs (Homebrew autoupdate) and Dock-launched apps never read config.fish;
+# local.env.xdg gives them XDG_CONFIG_HOME at every login, so load it now too
+launchctl print "gui/$(id -u)/local.env.xdg" >/dev/null 2>&1 ||
+  launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/local.env.xdg.plist"
+
 # OmniShell widgets fed by watchers (fullscreen marker, layout mode); stow linked their LaunchAgents,
 # launchd still has to load them
 for plist in packages/omniwm/Library/LaunchAgents/local.omnishell.*.plist; do

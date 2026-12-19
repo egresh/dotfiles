@@ -42,6 +42,10 @@ for helper in event_providers/cpu_load/bin/cpu_load event_providers/network_load
   [ -x "dirlinks/sketchybar/helpers/$helper" ] || bad "sketchybar helper is not built: $helper"
 done
 
+# one-shot agent: it exits after setting the variable, so check the result, not the job
+[ "$(launchctl getenv XDG_CONFIG_HOME)" = "$HOME/.config" ] ||
+  bad "XDG_CONFIG_HOME is not set for launchd (LaunchAgent local.env.xdg)"
+
 for plist in packages/omniwm/Library/LaunchAgents/local.omnishell.*.plist; do
   agent=$(basename "$plist" .plist)
   launchctl print "gui/$(id -u)/$agent" 2>/dev/null | grep -q 'state = running' ||
