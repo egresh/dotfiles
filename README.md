@@ -22,7 +22,7 @@ instead of `~/.config/homebrew/trust.json`, so the nightly autoupdate skips ever
 trusted third-party tap (and the setup would need a `~/.homebrew` directory).
 
     launchctl bootstrap gui/(id -u) ~/Library/LaunchAgents/local.env.xdg.plist   # load now (bootstrap.sh does this)
-    launchctl getenv XDG_CONFIG_HOME                                             # check it
+    launchctl print gui/(id -u) | grep XDG_CONFIG_HOME                           # check it
 
 It only affects processes started afterwards: restart an app that was already running
 to give it the variable.
