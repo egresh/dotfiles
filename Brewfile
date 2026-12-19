@@ -1,4 +1,3 @@
-tap "abue-ammar/tinycast", trusted: true
 tap "domt4/autoupdate", trusted: true
 tap "felixkratz/formulae", trusted: true
 tap "gromgit/brewtils", trusted: true
@@ -225,7 +224,7 @@ cask "shortcat", args: { appdir: "~/Applications" }
 # Menu bar manager
 cask "thaw", args: { appdir: "~/Applications" }
 # Tiny, fully native launcher, hotkeys, and clipboard history
-cask "abue-ammar/tinycast/tinycast", args: { appdir: "~/Applications" }
+cask "tinycast", args: { appdir: "~/Applications" }
 # Web browser with built-in email client focusing on customization and control
 cask "vivaldi", args: { appdir: "~/Applications" }
 # GPU-accelerated cross-platform terminal emulator and multiplexer
