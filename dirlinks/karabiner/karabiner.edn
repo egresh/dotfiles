@@ -309,7 +309,7 @@
                   [:s [:omni "move down"]]
                   [:d [:omni "move up"]]
                   [:f [:omni "move right"]] 
-                  [:c [:omni "align-column center"]]
+                  [:c "~/bin/omni-center"]   ;; move the focused column into the middle of the screen
                   [:r [:omni "raise-all-floating-windows"]]
                   [:q [:omni "consume-or-expel-window-left"]]
                   [:w [:omni "consume-or-expel-window-right"]]
