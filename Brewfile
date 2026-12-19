@@ -131,6 +131,8 @@ brew "starship"
 brew "stow"
 # Cross-platform system diagnostics TUI
 brew "syswatch"
+# Interactive TUI for Homebrew
+brew "taproom"
 # Official tldr client written in Rust
 brew "tlrc"
 # Terminal multiplexer
@@ -151,8 +153,6 @@ brew "yt-dlp"
 brew "zoxide"
 # Custom macOS statusbar with shell plugin, interaction and graph support
 brew "felixkratz/formulae/sketchybar", trusted: true
-# Interactive TUI for Homebrew
-brew "gromgit/brewtils/taproom"
 # Smart terminal session manager
 brew "joshmedeski/sesh/sesh"
 # Opinionated workflow tool that orchestrates git worktrees and tmux
