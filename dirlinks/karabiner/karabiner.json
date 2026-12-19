@@ -3686,7 +3686,7 @@
             "key_code" : "b"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command balance-sizes"
+            "shell_command" : "~/bin/omni-balance"
           } ],
           "conditions" : [ {
             "name" : "enter-mode",
@@ -3705,7 +3705,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command balance-sizes"
+            "shell_command" : "~/bin/omni-balance"
           } ],
           "from" : {
             "simultaneous" : [ {
@@ -5354,7 +5354,7 @@
             "key_code" : "b"
           },
           "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command balance-sizes"
+            "shell_command" : "~/bin/omni-balance"
           } ],
           "conditions" : [ {
             "name" : "space-mode",
@@ -5373,7 +5373,7 @@
               "value" : 1
             }
           }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command balance-sizes"
+            "shell_command" : "~/bin/omni-balance"
           } ],
           "from" : {
             "simultaneous" : [ {
