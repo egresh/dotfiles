@@ -72,6 +72,9 @@ if status is-interactive
     bind -M insert xq forward-char
     bind -M insert xw nextd-or-forward-word
 
+    # tinty's generated completions don't offer scheme names
+    complete -c tinty -n "__fish_seen_subcommand_from apply info" -f -a "(command tinty list)"
+
     abbr -a .. cd ..
     abbr -a ... cd ../../
     abbr -a .... cd ../../../
