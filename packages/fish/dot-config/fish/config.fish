@@ -47,6 +47,7 @@ set -x STARSHIP_CONFIG $HOME/.config/starship/starship-fish.toml
 set -x EZA_CONFIG_DIR ~/.config/eza
 set -x TINTED_SHELL_ENABLE_BASE16_VARS 1
 set -x TINTED_SHELL_ENABLE_BASE24_VARS 1
+set -x HOMEBREW_CASK_OPTS "--appdir=~/Applications"
 
 if status is-interactive
     fish_vi_key_bindings
