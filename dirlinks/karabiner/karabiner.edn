@@ -227,8 +227,11 @@
                  [:!Tbackslash :!COv]] ;; Toggle Split View Vertical
          }
 
+         ;; Firefox is excluded: ctrl-s is bound to Sidebery's sidebar toggle in
+         ;; Firefox itself (Sidebery's keybinding settings), not here. Sidebery
+         ;; rejects option-cmd-c, which is also Firefox's Inspector shortcut.
          {:des "browsers"
-          :rules [[:!TTs :!OCc :browsers] ]}
+          :rules [[:!TTs :!OCc [:browsers :!firefox]] ]}
 
          {:des "Up and Down arrows send Left and Right Brackets on kinesis in Terminals"
           :rules [[:!Tup_arrow :down_arrow [:terminals :all_kinesis]]
