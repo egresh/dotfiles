@@ -1481,6 +1481,9 @@
           "conditions" : [ {
             "type" : "frontmost_application_if",
             "bundle_identifiers" : [ "^org\\.mozilla\\.firefox$", "^com.vivaldi.Vivaldi$", "^app\\.zen-browser\\.zen" ]
+          }, {
+            "type" : "frontmost_application_unless",
+            "bundle_identifiers" : [ "^org\\.mozilla\\.firefox$" ]
           } ],
           "type" : "basic"
         } ]
@@ -5515,51 +5518,6 @@
               "key_code" : "spacebar"
             }, {
               "key_code" : "t"
-            } ],
-            "simultaneous_options" : {
-              "detect_key_down_uninterruptedly" : true,
-              "key_down_order" : "strict",
-              "key_up_order" : "strict_inverse",
-              "key_up_when" : "any",
-              "to_after_key_up" : [ {
-                "set_variable" : {
-                  "name" : "space-mode",
-                  "value" : 0
-                }
-              } ]
-            }
-          }
-        }, {
-          "from" : {
-            "key_code" : "c"
-          },
-          "to" : [ {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command center-column"
-          } ],
-          "conditions" : [ {
-            "name" : "space-mode",
-            "value" : 1,
-            "type" : "variable_if"
-          } ],
-          "type" : "basic"
-        }, {
-          "type" : "basic",
-          "parameters" : {
-            "basic.simultaneous_threshold_milliseconds" : 400
-          },
-          "to" : [ {
-            "set_variable" : {
-              "name" : "space-mode",
-              "value" : 1
-            }
-          }, {
-            "shell_command" : "/opt/homebrew/bin/omniwmctl command center-column"
-          } ],
-          "from" : {
-            "simultaneous" : [ {
-              "key_code" : "spacebar"
-            }, {
-              "key_code" : "c"
             } ],
             "simultaneous_options" : {
               "detect_key_down_uninterruptedly" : true,
