@@ -377,7 +377,6 @@
                   [:b   "~/bin/omni-balance"]
                   [:r   [:omni "reset-window-secondary-span"]]
                   [:t [:omni "toggle-column-tabbed"]]
-                  [:c [:omni "center-column"]]
                   [:f [:omnifs]]
                   [:o [:omni "toggle-overview"]]
                   [:semicolon [:omni "toggle-workspace-layout"]]
